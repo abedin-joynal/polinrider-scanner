@@ -1,0 +1,33 @@
+# Builds and publishes the downloads when a version tag such as v0.2.0 is pushed.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the release
+      id-token: write # sign the record of where the files were built
+      attestations: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "1.27.x"
+          cache: false
+      - run: go vet ./... && go test ./...
+      - name: Check that the tag matches the program's version
+        run: test "v$(go run ./cmd/polinrider-scanner version)" = "$GITHUB_REF_NAME"
+      - run: ./build.sh && ./package.sh
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: dist/release/polinrider-scanner-*
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/release/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --notes "Install steps for Mac, Windows and Linux are in the [README](https://github.com/$GITHUB_REPOSITORY#install). SHA256SUMS lists the checksum of each download."

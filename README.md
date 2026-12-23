@@ -24,16 +24,28 @@ If this helped you, please [star the repo](#support-the-project) so that other d
 
 ## Install
 
-You need [Git](https://git-scm.com/downloads) and [Go 1.24 or newer](https://go.dev/dl/). Go is only needed to build the program, not to run it.
+You need [Git](https://git-scm.com/downloads). Then download the file for your computer from the [latest release](https://github.com/abedin-joynal/polinrider-scanner/releases/latest):
+
+| Computer | File |
+|---|---|
+| Mac with Apple Silicon (M1 or newer) | `polinrider-scanner-darwin-arm64.tar.gz` |
+| Mac with Intel | `polinrider-scanner-darwin-amd64.tar.gz` |
+| Windows, most PCs | `polinrider-scanner-windows-amd64.zip` |
+| Windows on ARM | `polinrider-scanner-windows-arm64.zip` |
+| Linux, most PCs and servers | `polinrider-scanner-linux-amd64.tar.gz` |
+| Linux on ARM | `polinrider-scanner-linux-arm64.tar.gz` |
+
+The commands below use the most common file for each system. Change the name if yours is different.
 
 ### Mac
 
 ```sh
-git clone https://github.com/abedin-joynal/polinrider-scanner.git
-cd polinrider-scanner
-go build -o polinrider-scanner ./cmd/polinrider-scanner
+curl -fLO https://github.com/abedin-joynal/polinrider-scanner/releases/latest/download/polinrider-scanner-darwin-arm64.tar.gz
+tar -xzf polinrider-scanner-darwin-arm64.tar.gz
 ./polinrider-scanner
 ```
+
+If you download it with a browser instead, Mac blocks it the first time because it is not signed. After [checking the download](#check-your-download), open **System Settings > Privacy & Security** and click **Open Anyway**.
 
 For a whole-computer scan, Mac may ask for permission to read some folders. Folders you refuse are listed as not checked.
 
@@ -42,37 +54,44 @@ For a whole-computer scan, Mac may ask for permission to read some folders. Fold
 In PowerShell:
 
 ```powershell
-git clone https://github.com/abedin-joynal/polinrider-scanner.git
-cd polinrider-scanner
-go build -o polinrider-scanner.exe ./cmd/polinrider-scanner
-.\polinrider-scanner.exe
+Invoke-WebRequest https://github.com/abedin-joynal/polinrider-scanner/releases/latest/download/polinrider-scanner-windows-amd64.zip -OutFile polinrider-scanner.zip
+Expand-Archive polinrider-scanner.zip -DestinationPath polinrider-scanner
+.\polinrider-scanner\polinrider-scanner.exe
 ```
 
-After that you can also start it by double-clicking `polinrider-scanner.exe`. Keep the black window open while you use the app.
+You can also unzip it and double-click `polinrider-scanner.exe`. Windows may show a warning because it is not signed: [check the download](#check-your-download) before you choose **More info > Run anyway**. Keep the black window open while you use the app.
 
 ### Linux
 
 ```sh
-git clone https://github.com/abedin-joynal/polinrider-scanner.git
-cd polinrider-scanner
-go build -o polinrider-scanner ./cmd/polinrider-scanner
+curl -fLO https://github.com/abedin-joynal/polinrider-scanner/releases/latest/download/polinrider-scanner-linux-amd64.tar.gz
+tar -xzf polinrider-scanner-linux-amd64.tar.gz
 ./polinrider-scanner
 ```
 
 On a server with no desktop, use `./polinrider-scanner scan /path/to/projects`.
 
-### Build for another computer
+### Check your download
 
-`./build.sh` makes versions for all three systems, for Intel/AMD and ARM, in `dist/`. Copy the right one over. These builds are not signed, so Mac and Windows may warn you or block them the first time. Only allow a copy that you built yourself.
+GitHub builds every download from the code in this repo. With the [GitHub CLI](https://cli.github.com) you can prove that yours is one of them:
 
-| Computer | File |
-|---|---|
-| Mac with Apple Silicon (M1 or newer) | `polinrider-scanner-darwin-arm64` |
-| Mac with Intel | `polinrider-scanner-darwin-amd64` |
-| Windows, most PCs | `polinrider-scanner-windows-amd64.exe` |
-| Windows on ARM | `polinrider-scanner-windows-arm64.exe` |
-| Linux, most PCs and servers | `polinrider-scanner-linux-amd64` |
-| Linux on ARM | `polinrider-scanner-linux-arm64` |
+```sh
+gh attestation verify polinrider-scanner-darwin-arm64.tar.gz --repo abedin-joynal/polinrider-scanner
+```
+
+Or compare its checksum with `SHA256SUMS` in the release. Use `shasum -a 256 FILE` on Mac, `sha256sum FILE` on Linux, or `Get-FileHash FILE` on Windows.
+
+### Build it yourself
+
+You need [Go 1.24 or newer](https://go.dev/dl/).
+
+```sh
+git clone https://github.com/abedin-joynal/polinrider-scanner.git
+cd polinrider-scanner
+go build -o polinrider-scanner ./cmd/polinrider-scanner
+```
+
+On Windows, use `-o polinrider-scanner.exe`. `./build.sh` makes every version at once, in `dist/`.
 
 ## Use the app
 
