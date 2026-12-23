@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PolinRider Scanner</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f6f4;--card:#fff;--ink:#1c2321;--soft:#5b6662;--line:#d9deda;--go:#176b52;--goInk:#fff;--bad:#b3261e;--warn:#8a5a00;--code:#eef1ee}
+@media(prefers-color-scheme:dark){:root{--bg:#141816;--card:#1d2320;--ink:#e8edea;--soft:#a0aca6;--line:#333c37;--go:#6fd0ae;--goInk:#0c2119;--bad:#ff8f86;--warn:#f0bd62;--code:#262e2a}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:24px 16px 64px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:24px;margin:0}h2{font-size:18px;margin:0 0 12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:16px}
+button,input[type=text]{font:inherit;color:inherit;border:1px solid var(--line);border-radius:7px;padding:8px 14px;background:var(--card)}
+button{cursor:pointer}button:hover{border-color:var(--soft)}button:disabled{opacity:.5;cursor:default}
+button.go{background:var(--go);border-color:var(--go);color:var(--goInk);font-weight:600}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;border:0;padding:0;margin:0 0 14px}
+.modes label{border:1px solid var(--line);border-radius:8px;padding:12px;cursor:pointer;display:block}
+.modes label:has(:checked){border-color:var(--go);box-shadow:inset 0 0 0 1px var(--go)}
+.modes span{display:block;color:var(--soft);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input[type=text]{flex:1;min-width:200px}
+.soft{color:var(--soft);font-size:14px}.bad{color:var(--bad)}.warn{color:var(--warn)}
+ul{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:24px 1fr;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.path{overflow-wrap:anywhere;font-size:14px}.tag{font-weight:700;font-size:13px}
+code,pre{font:13px/1.5 ui-monospace,Consolas,monospace;background:var(--code);border-radius:5px}
+code{padding:1px 5px;overflow-wrap:anywhere}pre{padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;width:min(760px,94vw);max-height:86vh;padding:20px}
+dialog::backdrop{background:#0008}
+#dirs{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:7px;margin:10px 0}
+#dirs button{display:block;width:100%;text-align:left;border:0;border-radius:0}#dirs button:hover{background:var(--code)}
+#msg{position:sticky;top:8px;z-index:1;background:var(--card);border:1px solid var(--bad);border-radius:8px;padding:10px 14px}
+#actions{border-top:1px solid var(--line);padding-top:12px;justify-content:space-between}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;overflow-wrap:anywhere}
+#hooks li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.end{justify-content:flex-end;margin-top:14px}
+</style>
+<main>
+<header><h1>PolinRider Scanner</h1><button id="quit">Quit</button></header>
+<p id="msg" role="alert" class="bad" hidden></p>
+
+<section>
+<h2>What do you want to scan?</h2>
+<fieldset class="modes">
+<label><input type="radio" name="mode" value="repo" checked> <b>One repo</b><span>A single Git project</span></label>
+<label><input type="radio" name="mode" value="workspace"> <b>Workspace</b><span>Every project in a folder</span></label>
+<label><input type="radio" name="mode" value="computer"> <b>Computer</b><span>Every Git repo on this computer</span></label>
+</fieldset>
+<div class="row" id="pick"><input type="text" id="path" aria-label="Folder" placeholder="Folder to scan" spellcheck="false"><button id="choose">Choose folder</button></div>
+<p><label><input type="checkbox" id="history" checked> Also check branches and Git history (slower)</label></p>
+<div class="row"><button class="go" id="scan">Scan</button><button id="stop" hidden>Stop</button><span id="progress" class="soft path" role="status"></span></div>
+</section>
+
+<section id="results" hidden>
+<h2 id="summary"></h2>
+<p class="soft" id="note"></p>
+<div class="row" id="actions"><label><input type="checkbox" id="all"> <span id="allText"></span></label><button class="go" id="review">Review and clean</button></div>
+<ul id="list"></ul>
+<div id="old" hidden><h2>In old commits only</h2>
+<p>These are not in your current files or on any branch in this copy, so there is nothing here to clean. They can only run if someone checks out one of these old commits.</p>
+<p class="soft">Do not check out, open or build these commits. Removing them means rewriting the Git history, which replaces it for everyone who uses the repo, so this tool never does it for you. Replacing your keys matters more: do that first.</p>
+<div id="oldList"></div></div>
+<div class="row" style="border-top:1px solid var(--line);padding-top:14px"><button id="save">Save report</button><button id="openReports">Open reports folder</button><span id="saved" class="soft path" role="status"></span></div>
+<details id="missed" hidden><summary></summary><ul class="path"></ul></details>
+</section>
+
+<section id="next" hidden><h2>After cleaning</h2><pre id="steps"></pre></section>
+
+<section>
+<h2>Scan before every commit</h2>
+<p class="soft">Stops a commit that contains malware, and warns you after a pull or branch switch. Keeps your existing hooks.</p>
+<div class="row"><input type="text" id="hookPath" aria-label="Folder for commit scanning" placeholder="A repo, or a folder of repos" spellcheck="false"><button id="hookChoose">Choose folder</button></div>
+<div class="row" style="margin:10px 0"><button data-hook="status">Show repos</button><button data-hook="install">Turn on for all</button><button data-hook="remove">Turn off for all</button><button id="hookClear" hidden>Clear list</button></div>
+<p id="hookMsg" class="bad" role="status"></p>
+<ul id="hooks" class="path"></ul>
+</section>
+
+<section><h2>Past cleanings</h2><ul id="batches"></ul></section>
+</main>
+
+<dialog id="browser"><h2>Choose a folder</h2><div class="row" id="quick"></div><p class="path" id="here"></p><div id="dirs"></div>
+<div class="row end"><button id="cancelPick">Cancel</button><button class="go" id="usePick">Use this folder</button></div></dialog>
+<dialog id="plan"><h2>Check these changes</h2><p class="soft">The original files are saved first, so you can undo this. Nothing is committed or pushed.</p><div id="changes"></div>
+<div class="row end"><button id="cancelPlan">Cancel</button><button class="go" id="clean"></button></div></dialog>
+
+<script>
+const $=s=>document.querySelector(s), token=location.hash.slice(1);
+// Everything from a scanned repo is added as text, never as HTML.
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const say=t=>{$('#msg').textContent=t||'';$('#msg').hidden=!t};
+async function api(name,body){
+  let r;
+  try{r=await fetch('/api/'+name,{method:body?'POST':'GET',headers:{'X-Token':token},body:body&&JSON.stringify(body)})}
+  catch{throw Error('The scanner is not running. Start it again.')}
+  if(r.status===403)throw Error('This page has expired. Start the scanner again.');
+  const d=await r.json();if(!r.ok)throw Error(d.error);return d}
+const on=(sel,fn)=>$(sel).addEventListener('click',async()=>{say();try{await fn()}catch(e){say(e.message)}});
+const mode=()=>$('input[name=mode]:checked').value;
+const count=(n,w)=>n+' '+w+(n===1?'':'s');
+
+document.querySelectorAll('input[name=mode]').forEach(i=>i.addEventListener('change',()=>{$('#pick').hidden=mode()==='computer'}));
+
+let here='';
+async function browse(path){
+  const d=await api('browse',{Path:path});here=d.path;
+  $('#here').textContent=d.path+(d.repo?'  (Git repo)':'');
+  $('#quick').replaceChildren(...d.quick.map(q=>{const b=el('button',q);b.onclick=()=>browse(q).catch(e=>say(e.message));return b}));
+  const go=(label,p)=>{const b=el('button',label);b.onclick=()=>browse(p).catch(e=>{$('#here').textContent=e.message});return b};
+  $('#dirs').replaceChildren(...(d.parent!==d.path?[go('.. (up)',d.parent)]:[]),...d.items.map(i=>go(i.Name+(i.Repo?'  (Git repo)':''),i.Path)));
+}
+let target='#path';
+const choose=async box=>{target=box;try{await browse($(box).value)}catch{await browse('')}$('#browser').showModal()};
+on('#choose',()=>choose('#path'));on('#hookChoose',()=>choose('#hookPath'));
+on('#cancelPick',()=>$('#browser').close());
+on('#usePick',()=>{$(target).value=here;$('#browser').close()});
+
+on('#scan',async()=>{$('#next').hidden=true;await api('scan',{Mode:mode(),Path:$('#path').value.trim(),History:$('#history').checked});await poll()});
+on('#stop',()=>api('stop',{}));
+on('#quit',async()=>{await api('quit',{});document.body.replaceChildren(el('main','The scanner has stopped. You can close this tab.'))});
+
+async function poll(){
+  for(;;){
+    const s=await api('state');
+    $('#scan').disabled=s.busy;$('#stop').hidden=!s.busy;$('#progress').textContent=s.busy?s.progress:'';
+    if(!s.busy){show(s);return}
+    $('#results').hidden=true;
+    await new Promise(r=>setTimeout(r,300));
+  }
+}
+const boxes=()=>[...document.querySelectorAll('#list input:not(:disabled)')];
+const ticked=()=>boxes().filter(i=>i.checked).map(i=>i.value);
+let emptyText='';
+function tally(){
+  const n=boxes().length,t=ticked().length;
+  $('#all').disabled=!n;$('#all').checked=n>0&&t===n;$('#all').indeterminate=t>0&&t<n;
+  $('#allText').textContent=n?'Select all ('+t+' of '+n+' selected)':emptyText;
+  $('#review').disabled=!t}
+$('#all').addEventListener('change',()=>{const on=$('#all').checked;boxes().forEach(b=>b.checked=on);tally()});
+$('#list').addEventListener('change',tally);
+function show(s){
+  if(s.error)say(s.error);
+  $('#steps').textContent=s.nextSteps;
+  const r=s.result;$('#results').hidden=!r||!!s.error;if(!r)return;
+  const c=r.findings.filter(f=>f.Severity==='confirmed').length;
+  $('#summary').textContent=(s.stopped?'Stopped early: ':'')+(r.findings.length?c+' confirmed, '+(r.findings.length-c)+' to review':'No known signs of PolinRider found');
+  $('#note').textContent=count(r.repos,'repo')+' and '+count(r.files,'file version')+' checked.'+(r.findings.length?'':' This does not prove that everything is clean.')+(r.computer?' '+s.notCovered:'');
+  const isOld=f=>f.where==='history'&&!f.branches;
+  const item=f=>{
+    const li=el('li'),box=el('input'),d=el('div'),label=el('label');
+    box.type='checkbox';box.value=f.id;box.id=f.id;box.checked=f.Cleanable;box.disabled=!f.Cleanable;
+    label.htmlFor=f.id;const bad=f.Severity==='confirmed';
+    label.append(el('span',bad?'Confirmed ':'Review ','tag '+(bad?'bad':'warn')),f.Title);
+    const where=f.where==='history'?'In Git history, first in commit '+f.commit+'. ':'';
+    d.append(label,el('div',where+f.repo+'  ›  '+f.path+(f.Line?':'+f.Line:''),'path soft'));
+    if(f.branches)d.append(el('div','Still on: '+f.branches.join(', '),'path bad'));
+    if(f.Snippet)d.append(el('code',f.Snippet));
+    if(bad&&!f.Cleanable)d.append(el('div',f.branches?'If you have cleaned these files, commit them on each of these branches. Then scan again.':'Needs a manual fix','soft'));
+    li.append(box,d);return li};
+  const oldItem=f=>{const li=el('li');li.append(el('b',f.Title),el('div',f.path+', commit '+f.commit,'path soft'));return li};
+  const old=r.findings.filter(isOld),now=r.findings.filter(f=>!isOld(f)),repos=[...new Set(old.map(f=>f.repo))];
+  if(!s.stopped&&old.length&&!now.length)$('#summary').textContent='No known signs in your current files. '+old.length+' found in old commits';
+  emptyText=now.some(f=>f.where==='files')?'What is left in your current files needs a manual fix'
+    :now.length?'No known malware in your current files, but see the findings below'
+    :(s.stopped?'No known malware in the files checked so far':'Your current files have no known malware, so there is nothing to clean');
+  $('#saved').textContent='';
+  $('#list').replaceChildren(...now.map(item));tally();
+  $('#actions').hidden=!r.findings.length;
+  $('#old').hidden=!old.length;
+  $('#oldList').replaceChildren(...repos.map(p=>{const l=old.filter(f=>f.repo===p),d=el('details'),ul=el('ul');
+    ul.append(...l.map(oldItem));d.append(el('summary',p+' ('+l.length+')'),ul);return d}));
+  const miss=[...(r.errors||[]),...(r.unread||[]).map(u=>u.Path+': '+u.Reason)],n=(r.errors||[]).length+r.unreadCount;
+  $('#missed').hidden=!n;$('#missed summary').textContent=count(n,'item')+' could not be checked';
+  $('#missed ul').replaceChildren(...miss.map(m=>el('li',m)));
+}
+
+on('#review',async()=>{
+  const list=await api('preview',{IDs:ticked()}),ok=list.filter(c=>!c.error).length;
+  $('#changes').replaceChildren(...list.map(c=>{
+    const d=el('div');d.append(el('b',c.error?'Skip':c.delete?'Delete file':'Edit file'),el('div',c.file,'path'));
+    if(c.error)d.append(el('p',c.error,'warn'));
+    else{d.append(el('div',c.delete?'Contents':'Before','soft'),el('pre',c.before));if(!c.delete)d.append(el('div','After','soft'),el('pre',c.after||'(line removed)'))}
+    return d}));
+  $('#clean').textContent='Clean '+count(ok,'file');$('#clean').disabled=!ok;$('#plan').showModal()});
+on('#save',async()=>{$('#saved').textContent='Saved: '+await api('report',{})});
+on('#openReports',()=>api('reports',{}));
+on('#cancelPlan',()=>$('#plan').close());
+on('#clean',async()=>{
+  $('#clean').disabled=true;$('#plan').close();
+  const r=await api('clean',{IDs:ticked()}),bad=r.changes.filter(c=>c.error);
+  await poll();$('#next').hidden=false;
+  if(bad.length)say('Not cleaned: '+bad.map(c=>c.file+' ('+c.error+')').join('; '));
+  await batches()});
+
+async function batches(){
+  const l=await api('batches')||[];
+  $('#batches').replaceChildren(...(l.length?l.map(b=>{
+    const li=el('li',null,'row'),u=el('button','Undo');
+    li.append(el('span',new Date(b.time).toLocaleString()+', '+count(b.items.length,'file')),u);
+    u.onclick=async()=>{say();
+      if(!confirm('This puts the malware back into '+count(b.items.length,'file')+'. Continue?'))return;
+      try{const c=await api('undo',{ID:b.id}),bad=c.filter(x=>x.error);
+        say(bad.length?'Not restored: '+bad.map(x=>x.file+' ('+x.error+')').join('; '):'Restored. These files contain the malware again. Do not build or run them.')}catch(e){say(e.message)}};
+    return li}):[el('li','Nothing has been cleaned yet.','soft')]))}
+
+const hookMsg=t=>{$('#hookMsg').textContent=t||''};
+function hookRow(r){
+  const li=el('li'),b=el('button',r.On?'Turn off':'Turn on');
+  li.append(el('span',r.Repo+': '+(r.Error||(r.On?'on':'off')),r.Error?'bad':''),b);
+  b.onclick=async()=>{hookMsg();b.disabled=true;
+    try{li.replaceWith(hookRow((await api('hooks',{Path:r.Repo,Action:r.On?'remove':'install',Only:true}))[0]))}
+    catch(e){hookMsg(e.message);b.disabled=false}};
+  return li}
+document.querySelectorAll('[data-hook]').forEach(b=>b.addEventListener('click',async()=>{hookMsg();
+  const path=$('#hookPath').value.trim()||$('#path').value.trim();
+  if(!path){hookMsg('Choose a folder first.');$('#hookPath').focus();return}
+  $('#hookPath').value=path;
+  try{const rows=await api('hooks',{Path:path,Action:b.dataset.hook});
+    $('#hooks').replaceChildren(...(rows.length?rows.map(hookRow):[el('li','No Git repos in this folder')]));$('#hookClear').hidden=false}
+  catch(e){hookMsg(e.message)}}));
+$('#hookClear').onclick=()=>{$('#hooks').replaceChildren();$('#hookPath').value='';$('#hookClear').hidden=true;hookMsg()};
+
+(async()=>{try{await poll();await batches()}catch(e){say(e.message)}})();
+</script>
+</html>

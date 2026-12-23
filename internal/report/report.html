@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PolinRider scan, {{when .R.Started}}</title>
+<style>
+:root{color-scheme:light dark}
+body{font:15px/1.5 system-ui,sans-serif;max-width:1000px;margin:auto;padding:24px 16px}
+h1{font-size:24px}h2{font-size:18px;margin-top:32px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-bottom:1px solid #8886;overflow-wrap:anywhere}
+th{white-space:nowrap}
+</style>
+<h1>PolinRider scan report</h1>
+<p><b>{{.Confirmed}} confirmed, {{.Review}} to review.</b>{{if not .R.Findings}} No known signs found. This does not prove that everything is clean.{{end}}</p>
+{{if .Stopped}}<p><b>This scan was stopped early, so it is incomplete.</b></p>{{end}}
+<table>
+<tr><th>Started</th><td>{{when .R.Started}}</td></tr>
+<tr><th>Finished</th><td>{{when .R.Finished}}</td></tr>
+<tr><th>Computer</th><td>{{clean .Host}}</td></tr>
+<tr><th>Scanned</th><td>{{if .O.Computer}}Every Git repo on this computer{{else}}{{range .O.Paths}}{{clean .}} {{end}}{{end}}</td></tr>
+<tr><th>Git history</th><td>{{if .O.History}}Checked{{else}}Not checked{{end}}</td></tr>
+<tr><th>Checked</th><td>{{.R.Repos}} repos, {{.R.Files}} file versions</td></tr>
+<tr><th>Not covered</th><td>{{.NotCovered}}</td></tr>
+<tr><th>Scanner</th><td>Version {{.Version}}</td></tr>
+</table>
+{{range .Groups}}{{if .Items}}
+<h2>{{.Title}} ({{len .Items}})</h2>
+<p>{{.Note}}</p>
+<table>
+<tr><th>Result</th><th>What</th><th>Where</th><th>First commit</th></tr>
+{{range .Items}}<tr><td>{{.Severity}}</td><td>{{.Title}}</td><td>{{clean .Repo}}<br>{{clean .Path}}{{if .Line}}:{{.Line}}{{end}}{{if .Branches}}<br><b>Still on:</b> {{range .Branches}}{{clean .}} {{end}}{{end}}</td><td>{{.Commit}}</td></tr>
+{{end}}</table>
+{{end}}{{end}}
+{{if .R.Errors}}<h2>Checks that failed</h2><ul>{{range .R.Errors}}<li>{{clean .}}</li>{{end}}</ul>{{end}}
+{{if .Unread}}<h2>Could not be checked ({{len .R.Unread}})</h2><ul>{{range .Unread}}<li>{{clean .Path}}: {{clean .Reason}}</li>{{end}}</ul>{{end}}
+</html>

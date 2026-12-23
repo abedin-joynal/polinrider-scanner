@@ -1,0 +1,31 @@
+# Copy to .github/workflows/polinrider.yml in the project you want to protect.
+# Set ref to a full commit id you have reviewed.
+# Then make this check required for main in the branch protection settings.
+name: PolinRider check
+on:
+  pull_request: # never pull_request_target: that would expose your secrets
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: abedin-joynal/polinrider-scanner
+          ref: FULL_COMMIT_ID
+          path: scanner
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: scanner/go.mod
+          cache: false
+      - run: go build -o "$RUNNER_TEMP/polinrider-scanner" ./cmd/polinrider-scanner
+        working-directory: scanner
+      - uses: actions/checkout@v4
+        with:
+          path: project
+          persist-credentials: false
+      - run: '"$RUNNER_TEMP/polinrider-scanner" scan --no-history project'
