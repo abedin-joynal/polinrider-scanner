@@ -8,12 +8,12 @@ import (
 	"strings"
 	"testing"
 
-	"polinrider-scanner/internal/sample"
-	"polinrider-scanner/internal/scan"
+	"configlantern/internal/sample"
+	"configlantern/internal/scan"
 )
 
 func TestSave(t *testing.T) {
-	t.Setenv("POLINRIDER_REPORTS", filepath.Join(t.TempDir(), "r"))
+	t.Setenv("CONFIGLANTERN_REPORTS", filepath.Join(t.TempDir(), "r"))
 	files := map[string]string{"init": sample.Payload}
 	if runtime.GOOS != "windows" { // not a legal name there
 		files["<img src=x>/init"] = sample.Payload

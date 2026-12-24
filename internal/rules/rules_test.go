@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"polinrider-scanner/internal/rules"
-	"polinrider-scanner/internal/sample"
+	"configlantern/internal/rules"
+	"configlantern/internal/sample"
 )
 
 func dec(s string) string { b, _ := base64.StdEncoding.DecodeString(s); return string(b) }

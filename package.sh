@@ -4,19 +4,19 @@ set -e
 cd "$(dirname "$0")"
 rm -rf dist/release dist/pack
 mkdir -p dist/release dist/pack
-for f in dist/polinrider-scanner-*; do
+for f in dist/configlantern-*; do
   name=$(basename "$f" .exe)
   cp LICENSE README.md dist/pack/
   case $f in
     *.exe)
-      cp "$f" dist/pack/polinrider-scanner.exe
+      cp "$f" dist/pack/configlantern.exe
       (cd dist/pack && zip -q "../release/$name.zip" ./*) ;;
     *)
-      cp "$f" dist/pack/polinrider-scanner
-      chmod 755 dist/pack/polinrider-scanner
-      tar -C dist/pack -czf "dist/release/$name.tar.gz" polinrider-scanner LICENSE README.md ;;
+      cp "$f" dist/pack/configlantern
+      chmod 755 dist/pack/configlantern
+      tar -C dist/pack -czf "dist/release/$name.tar.gz" configlantern LICENSE README.md ;;
   esac
   rm -f dist/pack/*
 done
 rmdir dist/pack
-cd dist/release && { sha256sum polinrider-scanner-* 2>/dev/null || shasum -a 256 polinrider-scanner-*; } > SHA256SUMS
+cd dist/release && { sha256sum configlantern-* 2>/dev/null || shasum -a 256 configlantern-*; } > SHA256SUMS

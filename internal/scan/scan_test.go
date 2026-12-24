@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"polinrider-scanner/internal/sample"
-	"polinrider-scanner/internal/scan"
+	"configlantern/internal/sample"
+	"configlantern/internal/scan"
 )
 
 func do(t *testing.T, dir string) *scan.Result {

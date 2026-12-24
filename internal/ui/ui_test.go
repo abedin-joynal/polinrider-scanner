@@ -11,11 +11,11 @@ import (
 	"testing"
 	"time"
 
-	"polinrider-scanner/internal/sample"
+	"configlantern/internal/sample"
 )
 
 func TestServer(t *testing.T) {
-	t.Setenv("POLINRIDER_QUARANTINE", filepath.Join(t.TempDir(), "q"))
+	t.Setenv("CONFIGLANTERN_QUARANTINE", filepath.Join(t.TempDir(), "q"))
 	dir := sample.Repo(t, sample.Infected)
 	s := &server{ctx: context.Background(), quit: func() {}, token: "secret"}
 	ts := httptest.NewServer(s.handler())

@@ -8,11 +8,11 @@ import (
 	"path/filepath"
 	"time"
 
-	"polinrider-scanner/internal/rules"
-	"polinrider-scanner/internal/scan"
+	"configlantern/internal/rules"
+	"configlantern/internal/scan"
 )
 
-const Version = "0.2.1"
+const Version = "0.3.0"
 
 //go:embed report.html
 var source string
@@ -24,11 +24,11 @@ var page = template.Must(template.New("report").Funcs(template.FuncMap{
 
 // Dir is where reports are saved.
 func Dir() (string, error) {
-	if d := os.Getenv("POLINRIDER_REPORTS"); d != "" {
+	if d := os.Getenv("CONFIGLANTERN_REPORTS"); d != "" {
 		return filepath.Abs(d)
 	}
 	home, err := os.UserHomeDir()
-	return filepath.Join(home, "PolinRider Reports"), err
+	return filepath.Join(home, "ConfigLantern Reports"), err
 }
 
 type group struct {
@@ -56,7 +56,7 @@ func Save(r *scan.Result, o scan.Options, stopped bool) (string, error) {
 		}
 	}
 	host, _ := os.Hostname()
-	name := filepath.Join(dir, "polinrider-report-"+time.Now().Format("2006-01-02-150405.000")+".html")
+	name := filepath.Join(dir, "configlantern-report-"+time.Now().Format("2006-01-02-150405.000")+".html")
 	f, err := os.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 	if err != nil {
 		return "", err

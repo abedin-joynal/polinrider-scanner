@@ -16,8 +16,8 @@ import (
 	"strings"
 	"time"
 
-	"polinrider-scanner/internal/rules"
-	"polinrider-scanner/internal/scan"
+	"configlantern/internal/rules"
+	"configlantern/internal/scan"
 )
 
 type Change struct {
@@ -132,12 +132,24 @@ type Batch struct {
 
 // Dir is where originals are kept.
 func Dir() (string, error) {
-	if d := os.Getenv("POLINRIDER_QUARANTINE"); d != "" {
+	if d := os.Getenv("CONFIGLANTERN_QUARANTINE"); d != "" {
 		return filepath.Abs(d)
 	}
 	d, err := os.UserConfigDir()
-	return filepath.Join(d, "polinrider-scanner", "quarantine"), err
+	if err != nil {
+		return "", err
+	}
+	dir := filepath.Join(d, "configlantern", "quarantine")
+	// The app was called polinrider-scanner before 0.3.0. Keep using its folder
+	// where there is one, so that earlier cleanings can still be undone.
+	old := filepath.Join(d, "polinrider-scanner", "quarantine")
+	if exists(old) && !exists(dir) {
+		return old, nil
+	}
+	return dir, nil
 }
+
+func exists(p string) bool { _, err := os.Stat(p); return err == nil }
 
 // scramble keeps quarantined malware from being run by accident.
 func scramble(b []byte) []byte {
@@ -211,7 +223,7 @@ func Apply(changes []Change) (*Batch, error) {
 
 // write replaces a file in one step, so a crash cannot leave half of it.
 func write(file string, data []byte, mode fs.FileMode) error {
-	t, err := os.CreateTemp(filepath.Dir(file), ".polinrider-*")
+	t, err := os.CreateTemp(filepath.Dir(file), ".configlantern-*")
 	if err != nil {
 		return err
 	}

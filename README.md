@@ -1,6 +1,6 @@
-# PolinRider Scanner
+# ConfigLantern
 
-Finds and removes **PolinRider** malware in Git repos, on Mac, Windows and Linux.
+Finds malware hidden in config files, on Mac, Windows and Linux. It detects and removes **PolinRider**, which hides off the edge of your screen.
 
 PolinRider hides JavaScript in projects, often in `postcss.config.mjs`, `tailwind.config.js` or `.eslintrc.js`. The code runs when someone builds the project, or even just opens the folder in VS Code, and steals passwords and keys. [OpenSourceMalware](https://github.com/OpenSourceMalware/PolinRider) has published the research on it.
 
@@ -24,25 +24,25 @@ If this helped you, please [star the repo](#support-the-project) so that other d
 
 ## Install
 
-You need [Git](https://git-scm.com/downloads). Then download the file for your computer from the [latest release](https://github.com/abedin-joynal/polinrider-scanner/releases/latest):
+You need [Git](https://git-scm.com/downloads). Then download the file for your computer from the [latest release](https://github.com/abedin-joynal/configlantern/releases/latest):
 
 | Computer | File |
 |---|---|
-| Mac with Apple Silicon (M1 or newer) | `polinrider-scanner-darwin-arm64.tar.gz` |
-| Mac with Intel | `polinrider-scanner-darwin-amd64.tar.gz` |
-| Windows, most PCs | `polinrider-scanner-windows-amd64.zip` |
-| Windows on ARM | `polinrider-scanner-windows-arm64.zip` |
-| Linux, most PCs and servers | `polinrider-scanner-linux-amd64.tar.gz` |
-| Linux on ARM | `polinrider-scanner-linux-arm64.tar.gz` |
+| Mac with Apple Silicon (M1 or newer) | `configlantern-darwin-arm64.tar.gz` |
+| Mac with Intel | `configlantern-darwin-amd64.tar.gz` |
+| Windows, most PCs | `configlantern-windows-amd64.zip` |
+| Windows on ARM | `configlantern-windows-arm64.zip` |
+| Linux, most PCs and servers | `configlantern-linux-amd64.tar.gz` |
+| Linux on ARM | `configlantern-linux-arm64.tar.gz` |
 
 The commands below use the most common file for each system. Change the name if yours is different.
 
 ### Mac
 
 ```sh
-curl -fLO https://github.com/abedin-joynal/polinrider-scanner/releases/latest/download/polinrider-scanner-darwin-arm64.tar.gz
-tar -xzf polinrider-scanner-darwin-arm64.tar.gz
-./polinrider-scanner
+curl -fLO https://github.com/abedin-joynal/configlantern/releases/latest/download/configlantern-darwin-arm64.tar.gz
+tar -xzf configlantern-darwin-arm64.tar.gz
+./configlantern
 ```
 
 If you download it with a browser instead, Mac blocks it the first time because it is not signed. After [checking the download](#check-your-download), open **System Settings > Privacy & Security** and click **Open Anyway**.
@@ -54,29 +54,29 @@ For a whole-computer scan, Mac may ask for permission to read some folders. Fold
 In PowerShell:
 
 ```powershell
-Invoke-WebRequest https://github.com/abedin-joynal/polinrider-scanner/releases/latest/download/polinrider-scanner-windows-amd64.zip -OutFile polinrider-scanner.zip
-Expand-Archive polinrider-scanner.zip -DestinationPath polinrider-scanner
-.\polinrider-scanner\polinrider-scanner.exe
+Invoke-WebRequest https://github.com/abedin-joynal/configlantern/releases/latest/download/configlantern-windows-amd64.zip -OutFile configlantern.zip
+Expand-Archive configlantern.zip -DestinationPath configlantern
+.\configlantern\configlantern.exe
 ```
 
-You can also unzip it and double-click `polinrider-scanner.exe`. Windows may show a warning because it is not signed: [check the download](#check-your-download) before you choose **More info > Run anyway**. Keep the black window open while you use the app.
+You can also unzip it and double-click `configlantern.exe`. Windows may show a warning because it is not signed: [check the download](#check-your-download) before you choose **More info > Run anyway**. Keep the black window open while you use the app.
 
 ### Linux
 
 ```sh
-curl -fLO https://github.com/abedin-joynal/polinrider-scanner/releases/latest/download/polinrider-scanner-linux-amd64.tar.gz
-tar -xzf polinrider-scanner-linux-amd64.tar.gz
-./polinrider-scanner
+curl -fLO https://github.com/abedin-joynal/configlantern/releases/latest/download/configlantern-linux-amd64.tar.gz
+tar -xzf configlantern-linux-amd64.tar.gz
+./configlantern
 ```
 
-On a server with no desktop, use `./polinrider-scanner scan /path/to/projects`.
+On a server with no desktop, use `./configlantern scan /path/to/projects`.
 
 ### Check your download
 
 GitHub builds every download from the code in this repo. With the [GitHub CLI](https://cli.github.com) you can prove that yours is one of them:
 
 ```sh
-gh attestation verify polinrider-scanner-darwin-arm64.tar.gz --repo abedin-joynal/polinrider-scanner
+gh attestation verify configlantern-darwin-arm64.tar.gz --repo abedin-joynal/configlantern
 ```
 
 Or compare its checksum with `SHA256SUMS` in the release. Use `shasum -a 256 FILE` on Mac, `sha256sum FILE` on Linux, or `Get-FileHash FILE` on Windows.
@@ -86,12 +86,12 @@ Or compare its checksum with `SHA256SUMS` in the release. Use `shasum -a 256 FIL
 You need [Go 1.24 or newer](https://go.dev/dl/).
 
 ```sh
-git clone https://github.com/abedin-joynal/polinrider-scanner.git
-cd polinrider-scanner
-go build -o polinrider-scanner ./cmd/polinrider-scanner
+git clone https://github.com/abedin-joynal/configlantern.git
+cd configlantern
+go build -o configlantern ./cmd/configlantern
 ```
 
-On Windows, use `-o polinrider-scanner.exe`. `./build.sh` makes every version at once, in `dist/`.
+On Windows, use `-o configlantern.exe`. `./build.sh` makes every version at once, in `dist/`.
 
 ## Use the app
 
@@ -138,7 +138,7 @@ Existing hooks are kept. It works with the app closed, but not if you move or de
 
 ### Save a report
 
-**Save report** keeps a dated record in the `PolinRider Reports` folder in your home folder. Results are not kept otherwise. Reports contain your computer's name and folder paths, so check them before sharing.
+**Save report** keeps a dated record in the `ConfigLantern Reports` folder in your home folder. Results are not kept otherwise. Reports contain your computer's name and folder paths, so check them before sharing.
 
 ## If you find malware
 
@@ -150,17 +150,17 @@ Existing hooks are kept. It works with the app closed, but not if you move or de
 
 ## Use the command line
 
-On Windows, write `.\polinrider-scanner.exe` instead of `./polinrider-scanner`.
+On Windows, write `.\configlantern.exe` instead of `./configlantern`.
 
 ```sh
-./polinrider-scanner scan ~/projects            # a repo, or a folder of repos
-./polinrider-scanner scan --computer            # every Git repo on this computer
-./polinrider-scanner scan --report ~/projects   # also save a report
-./polinrider-scanner scan --json ~/projects     # for other programs
-./polinrider-scanner clean ~/projects           # shows the changes, then asks
-./polinrider-scanner undo                       # lists past cleanings
-./polinrider-scanner undo ID                    # puts the originals back
-./polinrider-scanner hooks install ~/projects   # also: remove, status
+./configlantern scan ~/projects            # a repo, or a folder of repos
+./configlantern scan --computer            # every Git repo on this computer
+./configlantern scan --report ~/projects   # also save a report
+./configlantern scan --json ~/projects     # for other programs
+./configlantern clean ~/projects           # shows the changes, then asks
+./configlantern undo                       # lists past cleanings
+./configlantern undo ID                    # puts the originals back
+./configlantern hooks install ~/projects   # also: remove, status
 ```
 
 Put options before the folder. `--no-history` makes a faster scan of current files only.
@@ -172,7 +172,7 @@ Exit codes: `0` no known signs, `1` malware confirmed, `2` the check failed.
 Hooks can be skipped, so also check on GitHub. Add this step after `actions/checkout`:
 
 ```yaml
-- uses: abedin-joynal/polinrider-scanner@fdbc1801792256b65db25f8d088f04f4c4f23819
+- uses: abedin-joynal/configlantern@fdbc1801792256b65db25f8d088f04f4c4f23819
 ```
 
 Or copy the complete file, [`examples/github-check.yml`](examples/github-check.yml), to `.github/workflows/polinrider.yml`. Then make the check required for your main branch. The long id fixes the exact version, so that nobody can change the code you run.
@@ -201,8 +201,10 @@ It checks the files in the pull request. To check branches and history too, set 
 
 | | Mac | Windows | Linux |
 |---|---|---|---|
-| Saved originals | `~/Library/Application Support/polinrider-scanner` | `%AppData%\polinrider-scanner` | `~/.config/polinrider-scanner` |
-| Reports | `~/PolinRider Reports` | `%UserProfile%\PolinRider Reports` | `~/PolinRider Reports` |
+| Saved originals | `~/Library/Application Support/configlantern` | `%AppData%\configlantern` | `~/.config/configlantern` |
+| Reports | `~/ConfigLantern Reports` | `%UserProfile%\ConfigLantern Reports` | `~/ConfigLantern Reports` |
+
+If you cleaned files with an earlier version, called PolinRider Scanner, saved originals stay in its `polinrider-scanner` folder. Undo still works. To move old commit hooks to the new program, run `hooks install` again.
 
 To uninstall, turn off the commit scan in your repos, then delete the program and these folders.
 
@@ -210,7 +212,7 @@ To uninstall, turn off the commit scan in your repos, then delete the program an
 
 - **Star it:** sign in to GitHub and click **Star** at the top right of this page. Stars help other developers find the scanner.
 - **Get updates:** click **Watch**, then **Custom** and **Releases**.
-- **Report a problem:** open an issue with your system, the version (`polinrider-scanner version`) and what happened. Remove private paths first, and never attach real malware.
+- **Report a problem:** open an issue with your system, the version (`configlantern version`) and what happened. Remove private paths first, and never attach real malware.
 - **Share it** with teams that use Next.js, Tailwind, PostCSS or ESLint. Their config files are common targets.
 
 ## Development
@@ -221,7 +223,7 @@ This project is not connected to OpenSourceMalware, whose research it uses.
 
 ## Other tools
 
-[meSingh/polinrider-scanner](https://github.com/meSingh/polinrider-scanner) is a separate project with the same name. According to its guide, it also checks running programs, startup items and whole GitHub organizations.
+[meSingh/polinrider-scanner](https://github.com/meSingh/polinrider-scanner) is a separate project. According to its guide, it also checks running programs, startup items and whole GitHub organizations.
 
 ## License
 

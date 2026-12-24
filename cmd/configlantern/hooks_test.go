@@ -8,14 +8,14 @@ import (
 	"strings"
 	"testing"
 
-	"polinrider-scanner/internal/hooks"
-	"polinrider-scanner/internal/sample"
+	"configlantern/internal/hooks"
+	"configlantern/internal/sample"
 )
 
 var exe string
 
 func TestMain(m *testing.M) {
-	dir, err := os.MkdirTemp("", "polinrider it's")
+	dir, err := os.MkdirTemp("", "configlantern it's")
 	if err != nil {
 		panic(err)
 	}
@@ -80,6 +80,40 @@ func TestHooks(t *testing.T) {
 	}
 }
 
+// Hooks from before the app was renamed can be updated and removed.
+func TestOldNameHooks(t *testing.T) {
+	for _, mine := range []string{"#!/bin/sh\necho mine\n", "#!/usr/bin/env perl\nprint 1;\n"} {
+		dir := sample.Repo(t, sample.Clean)
+		hook := filepath.Join(dir, ".git", "hooks", "pre-commit")
+		os.MkdirAll(filepath.Dir(hook), 0o755)
+		os.WriteFile(hook, []byte(mine), 0o755)
+		if err := hooks.Install(dir, exe); err != nil {
+			t.Fatal(err)
+		}
+		for _, n := range hooks.Names {
+			p := filepath.Join(dir, ".git", "hooks", n)
+			b, _ := os.ReadFile(p)
+			b = []byte(strings.NewReplacer(">>> configlantern", ">>> polinrider-scanner", "<<< configlantern", "<<< polinrider-scanner").Replace(string(b)))
+			os.WriteFile(p, b, 0o755)
+		}
+		if ok, _ := hooks.Installed(dir); !ok {
+			t.Error("old hooks are not recognised")
+		}
+		if err := hooks.Install(dir, exe); err != nil {
+			t.Fatal(err)
+		}
+		if b, _ := os.ReadFile(hook); strings.Count(string(b), "hook pre-commit") != 1 || strings.Contains(string(b), "polinrider-scanner") {
+			t.Errorf("not updated: %s", b)
+		}
+		if err := hooks.Remove(dir); err != nil {
+			t.Fatal(err)
+		}
+		if b, _ := os.ReadFile(hook); string(b) != mine {
+			t.Errorf("the old hook changed: %q", b)
+		}
+	}
+}
+
 func TestOtherLanguageHook(t *testing.T) {
 	dir := sample.Repo(t, sample.Clean)
 	hook := filepath.Join(dir, ".git", "hooks", "pre-commit")
@@ -119,7 +153,7 @@ func TestSharedHooksAreRefused(t *testing.T) {
 
 func TestCommandLine(t *testing.T) {
 	dir := sample.Repo(t, sample.Infected)
-	t.Setenv("POLINRIDER_QUARANTINE", filepath.Join(t.TempDir(), "q"))
+	t.Setenv("CONFIGLANTERN_QUARANTINE", filepath.Join(t.TempDir(), "q"))
 	code := func(args ...string) int {
 		cmd := exec.Command(exe, args...)
 		cmd.Run()

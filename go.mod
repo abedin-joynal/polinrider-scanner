@@ -1,3 +1,3 @@
-module polinrider-scanner
+module configlantern
 
 go 1.24

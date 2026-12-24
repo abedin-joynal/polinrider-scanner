@@ -22,11 +22,11 @@ jobs:
           cache: false
       - run: go vet ./... && go test ./...
       - name: Check that the tag matches the program's version
-        run: test "v$(go run ./cmd/polinrider-scanner version)" = "$GITHUB_REF_NAME"
+        run: test "v$(go run ./cmd/configlantern version)" = "$GITHUB_REF_NAME"
       - run: ./build.sh && ./package.sh
       - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
-          subject-path: dist/release/polinrider-scanner-*
+          subject-path: dist/release/configlantern-*
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}

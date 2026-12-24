@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"polinrider-scanner/internal/rules"
+	"configlantern/internal/rules"
 )
 
 const maxFile = 5 << 20

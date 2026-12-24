@@ -1,4 +1,4 @@
-// polinrider-scanner finds and removes PolinRider malware in git repos.
+// configlantern finds and removes PolinRider malware in git repos.
 package main
 
 import (
@@ -12,23 +12,23 @@ import (
 	"path/filepath"
 	"strings"
 
-	"polinrider-scanner/internal/clean"
-	"polinrider-scanner/internal/hooks"
-	"polinrider-scanner/internal/report"
-	"polinrider-scanner/internal/rules"
-	"polinrider-scanner/internal/scan"
-	"polinrider-scanner/internal/ui"
+	"configlantern/internal/clean"
+	"configlantern/internal/hooks"
+	"configlantern/internal/report"
+	"configlantern/internal/rules"
+	"configlantern/internal/scan"
+	"configlantern/internal/ui"
 )
 
-const usage = `polinrider-scanner finds and removes PolinRider malware in Git repos.
+const usage = `configlantern finds and removes PolinRider malware in Git repos.
 
-  polinrider-scanner                       open the app in your browser
-  polinrider-scanner scan [folder]         scan a repo, or a folder of repos
-  polinrider-scanner scan --computer       scan every repo on this computer
-  polinrider-scanner clean [folder]        show the changes, then ask to clean
-  polinrider-scanner undo [id]             list past cleanings, or undo one
-  polinrider-scanner hooks install|remove|status [folder]
-  polinrider-scanner version
+  configlantern                       open the app in your browser
+  configlantern scan [folder]         scan a repo, or a folder of repos
+  configlantern scan --computer       scan every repo on this computer
+  configlantern clean [folder]        show the changes, then ask to clean
+  configlantern undo [id]             list past cleanings, or undo one
+  configlantern hooks install|remove|status [folder]
+  configlantern version
 
 Options for scan and clean, placed before the folder:
   --json         print JSON (scan only)
@@ -151,7 +151,7 @@ func scanOrClean(ctx context.Context, cmd string, args []string) int {
 		}
 	}
 	if batch != nil {
-		fmt.Printf("\nTo undo: polinrider-scanner undo %s\n", batch.ID)
+		fmt.Printf("\nTo undo: configlantern undo %s\n", batch.ID)
 	}
 	fmt.Println("\nScanning again:")
 	if res, err = scan.Run(ctx, o); err != nil {
@@ -303,7 +303,7 @@ func hook(ctx context.Context, args []string) int {
 		res, err = scan.Run(ctx, scan.Options{Paths: []string{"."}})
 	}
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "polinrider-scanner:", p(err.Error()))
+		fmt.Fprintln(os.Stderr, "configlantern:", p(err.Error()))
 		return 2
 	}
 	if res.Confirmed() == 0 {
@@ -316,9 +316,9 @@ func hook(ctx context.Context, args []string) int {
 		}
 	}
 	if block {
-		fmt.Fprintln(os.Stderr, "\nThe commit was stopped. Run: polinrider-scanner clean")
+		fmt.Fprintln(os.Stderr, "\nThe commit was stopped. Run: configlantern clean")
 	} else {
-		fmt.Fprintln(os.Stderr, "\nDo not install, build or run this project. Run: polinrider-scanner clean")
+		fmt.Fprintln(os.Stderr, "\nDo not install, build or run this project. Run: configlantern clean")
 	}
 	return 1
 }

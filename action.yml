@@ -1,4 +1,4 @@
-name: PolinRider Scanner
+name: ConfigLantern
 description: Stop pull requests that contain PolinRider malware
 branding:
   icon: shield
@@ -24,9 +24,9 @@ runs:
         SCAN_HISTORY: ${{ inputs.history }}
         ACTION_DIR: ${{ github.action_path }}
       run: |
-        out="$RUNNER_TEMP/polinrider-scanner"
+        out="$RUNNER_TEMP/configlantern"
         [ "$RUNNER_OS" = Windows ] && out="$out.exe"
-        (cd "$ACTION_DIR" && go build -o "$out" ./cmd/polinrider-scanner)
+        (cd "$ACTION_DIR" && go build -o "$out" ./cmd/configlantern)
         if [ "$SCAN_HISTORY" = true ]; then
           "$out" scan -- "$SCAN_PATH"
         else

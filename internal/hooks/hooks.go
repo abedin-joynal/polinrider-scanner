@@ -12,13 +12,17 @@ import (
 	"runtime"
 	"strings"
 
-	"polinrider-scanner/internal/scan"
+	"configlantern/internal/scan"
 )
 
 const (
-	begin  = "# >>> polinrider-scanner >>>"
-	end    = "# <<< polinrider-scanner <<<"
-	suffix = ".before-polinrider"
+	begin = "# >>> configlantern >>>"
+	end   = "# <<< configlantern <<<"
+	// The app was called polinrider-scanner before 0.3.0. Its hooks still count,
+	// and its name for saved hooks is kept so that they can be put back.
+	oldBegin = "# >>> polinrider-scanner >>>"
+	oldEnd   = "# <<< polinrider-scanner <<<"
+	suffix   = ".before-polinrider"
 )
 
 // pre-commit can block. The others only warn: the files have already arrived.
@@ -79,7 +83,7 @@ func block(name, exe string) string {
 if [ -x %s ]; then
   %s hook %s "$@" </dev/null%s
 else
-  echo "polinrider-scanner was moved or removed, so nothing was scanned" >&2
+  echo "configlantern was moved or removed, so nothing was scanned" >&2
 fi
 %s
 `, begin, exe, exe, name, fail, end)
@@ -98,7 +102,7 @@ func Install(repo, exe string) error {
 			return fmt.Errorf("%s is a link. Add the scanner by hand", p)
 		}
 		if _, err := git(repo, "ls-files", "--error-unmatch", "--", p); err == nil {
-			return fmt.Errorf("%s is shared with your team through git. Add this line to it by hand: polinrider-scanner hook %s", p, n)
+			return fmt.Errorf("%s is shared with your team through git. Add this line to it by hand: configlantern hook %s", p, n)
 		}
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -148,12 +152,15 @@ func install(p, name, exe string) error {
 }
 
 func strip(s string) (string, bool) {
-	a := strings.Index(s, begin)
-	b := strings.Index(s, end)
-	if a < 0 || b < a {
-		return s, false
+	had := false
+	for _, m := range [][2]string{{begin, end}, {oldBegin, oldEnd}} {
+		a := strings.Index(s, m[0])
+		b := strings.Index(s, m[1])
+		if a >= 0 && b > a {
+			s, had = s[:a]+strings.TrimPrefix(s[b+len(m[1]):], "\n"), true
+		}
 	}
-	return s[:a] + strings.TrimPrefix(s[b+len(end):], "\n"), true
+	return s, had
 }
 
 // Remove takes the scanner out and leaves earlier hooks as they were.
@@ -199,7 +206,10 @@ func Installed(repo string) (bool, error) {
 	}
 	for _, n := range Names {
 		data, err := os.ReadFile(filepath.Join(dir, n))
-		if err != nil || !strings.Contains(string(data), begin) {
+		if err != nil {
+			return false, nil
+		}
+		if _, had := strip(string(data)); !had {
 			return false, nil
 		}
 	}

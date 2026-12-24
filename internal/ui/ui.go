@@ -21,10 +21,10 @@ import (
 	"sync"
 	"time"
 
-	"polinrider-scanner/internal/clean"
-	"polinrider-scanner/internal/hooks"
-	"polinrider-scanner/internal/report"
-	"polinrider-scanner/internal/scan"
+	"configlantern/internal/clean"
+	"configlantern/internal/hooks"
+	"configlantern/internal/report"
+	"configlantern/internal/scan"
 )
 
 //go:embed index.html
@@ -74,7 +74,7 @@ func Serve(ctx context.Context, open bool) error {
 	}()
 	// The key is after #, which browsers never send over the network.
 	url := "http://" + s.host + "/#" + s.token
-	fmt.Println("PolinRider Scanner is open in your browser. If not, open this address:")
+	fmt.Println("ConfigLantern is open in your browser. If not, open this address:")
 	fmt.Println(" ", url)
 	fmt.Println("Press Ctrl+C to quit.")
 	if open {

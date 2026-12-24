@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"strings"
 
-	"polinrider-scanner/internal/rules"
+	"configlantern/internal/rules"
 )
 
 // Git runs a read-only git command. A hostile repo can put commands in its own

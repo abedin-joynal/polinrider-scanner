@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"polinrider-scanner/internal/clean"
-	"polinrider-scanner/internal/sample"
-	"polinrider-scanner/internal/scan"
+	"configlantern/internal/clean"
+	"configlantern/internal/sample"
+	"configlantern/internal/scan"
 )
 
 func get(t *testing.T, dir, name string) string {
@@ -31,7 +31,7 @@ func do(t *testing.T, dir string, history bool) *scan.Result {
 }
 
 func TestCleanAndUndo(t *testing.T) {
-	t.Setenv("POLINRIDER_QUARANTINE", filepath.Join(t.TempDir(), "q"))
+	t.Setenv("CONFIGLANTERN_QUARANTINE", filepath.Join(t.TempDir(), "q"))
 	dir := sample.Repo(t, sample.Infected)
 	r := do(t, dir, false)
 	if r.Confirmed() != 5 { // config, init, two scripts, font
@@ -85,7 +85,7 @@ func TestCleanAndUndo(t *testing.T) {
 }
 
 func TestChangedSinceScan(t *testing.T) {
-	t.Setenv("POLINRIDER_QUARANTINE", filepath.Join(t.TempDir(), "q"))
+	t.Setenv("CONFIGLANTERN_QUARANTINE", filepath.Join(t.TempDir(), "q"))
 	dir := sample.Repo(t, sample.Infected)
 	r := do(t, dir, false)
 	sample.Write(t, dir, map[string]string{"apps/web/init": "new"})
@@ -93,5 +93,26 @@ func TestChangedSinceScan(t *testing.T) {
 		if filepath.Base(c.File) == "init" && c.Error == "" {
 			t.Error("a file changed after the scan must not be cleaned")
 		}
+	}
+}
+
+// Cleanings from before the app was renamed can still be undone.
+func TestOldNameFolder(t *testing.T) {
+	home := t.TempDir()
+	for _, k := range []string{"HOME", "XDG_CONFIG_HOME", "AppData"} {
+		t.Setenv(k, home)
+	}
+	t.Setenv("CONFIGLANTERN_QUARANTINE", "")
+	base, err := os.UserConfigDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d, _ := clean.Dir(); d != filepath.Join(base, "configlantern", "quarantine") {
+		t.Error("new install:", d)
+	}
+	old := filepath.Join(base, "polinrider-scanner", "quarantine")
+	os.MkdirAll(old, 0o700)
+	if d, _ := clean.Dir(); d != old {
+		t.Error("earlier install:", d)
 	}
 }
