@@ -172,7 +172,7 @@ Exit codes: `0` no known signs, `1` malware confirmed, `2` the check failed.
 Hooks can be skipped, so also check on GitHub. Add this step after `actions/checkout`:
 
 ```yaml
-- uses: abedin-joynal/configlantern@fdbc1801792256b65db25f8d088f04f4c4f23819
+- uses: abedin-joynal/configlantern@7c9bf9b662f1c074e56a27507491ec7d488ccdd3
 ```
 
 Or copy the complete file, [`examples/github-check.yml`](examples/github-check.yml), to `.github/workflows/polinrider.yml`. Then make the check required for your main branch. The long id fixes the exact version, so that nobody can change the code you run.
