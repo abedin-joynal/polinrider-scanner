@@ -169,7 +169,15 @@ Exit codes: `0` no known signs, `1` malware confirmed, `2` the check failed.
 
 ## Check pull requests on GitHub
 
-Hooks can be skipped, so also check on GitHub. Copy [`examples/github-check.yml`](examples/github-check.yml) to `.github/workflows/polinrider.yml` in your project, set the commit id in it, and make the check required for your main branch.
+Hooks can be skipped, so also check on GitHub. Add this step after `actions/checkout`:
+
+```yaml
+- uses: abedin-joynal/polinrider-scanner@ef8c946f2cf53610b59bb9a5585e78056cc6cb5b
+```
+
+Or copy the complete file, [`examples/github-check.yml`](examples/github-check.yml), to `.github/workflows/polinrider.yml`. Then make the check required for your main branch. The long id fixes the exact version, so that nobody can change the code you run.
+
+It checks the files in the pull request. To check branches and history too, set `history: true` on this step and `fetch-depth: 0` on the checkout.
 
 ## What it finds
 
