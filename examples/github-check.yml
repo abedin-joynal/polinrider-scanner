@@ -14,4 +14,4 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: abedin-joynal/polinrider-scanner@ef8c946f2cf53610b59bb9a5585e78056cc6cb5b
+      - uses: abedin-joynal/polinrider-scanner@fdbc1801792256b65db25f8d088f04f4c4f23819
