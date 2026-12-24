@@ -184,6 +184,8 @@ It checks the files in the pull request. To check branches and history too, set 
 - Code hidden off screen in build configs, and known PolinRider markers
 - `init` files, and scripts that start them with `node init &&`
 - VS Code tasks that run malware when a folder opens
+- VS Code and Cursor settings that run malware when a terminal opens
+- Git hooks in the project that download malware when you switch branches
 - JavaScript disguised as a font
 - Known malicious npm packages, and the attacker's push scripts
 
@@ -191,6 +193,7 @@ It checks the files in the pull request. To check branches and history too, set 
 
 - **It cannot prove that a computer is clean.** It does not check startup items, running programs or `node_modules`, and does not stop malware that is already running.
 - **New versions of the malware can be missed**, and false alarms are possible.
+- **It does not check hooks inside the `.git` folder**, or change VS Code settings for you. It shows the line to remove.
 - **It does not rewrite Git history.** Infected history is only reported.
 - Files over 5 MB are listed as not checked.
 
@@ -214,7 +217,11 @@ To uninstall, turn off the commit scan in your repos, then delete the program an
 
 `go test ./...` uses harmless look-alikes, never real malware. Known markers are in `internal/rules/signatures.go`, encoded so that antivirus tools do not flag this program.
 
-This project is not connected to OpenSourceMalware.
+This project is not connected to OpenSourceMalware, whose research it uses.
+
+## Other tools
+
+[meSingh/polinrider-scanner](https://github.com/meSingh/polinrider-scanner) is a separate project with the same name. According to its guide, it also checks running programs, startup items and whole GitHub organizations.
 
 ## License
 

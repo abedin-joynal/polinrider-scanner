@@ -12,7 +12,7 @@ import (
 	"polinrider-scanner/internal/scan"
 )
 
-const Version = "0.2.0"
+const Version = "0.2.1"
 
 //go:embed report.html
 var source string

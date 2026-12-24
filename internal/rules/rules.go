@@ -89,10 +89,13 @@ func Interesting(rel string) bool {
 		return base == ".gitignore"
 	}
 	return codeExt[ext] || fontExt[ext] || lockFiles[base] || base == "package.json" ||
-		isTasks(rel) || isPushScript(base)
+		isTasks(rel) || isSettings(rel) || isPushScript(base)
 }
 
-func isTasks(rel string) bool { return strings.HasSuffix("/"+rel, "/.vscode/tasks.json") }
+func isTasks(rel string) bool {
+	rel = "/" + rel
+	return strings.HasSuffix(rel, "/.vscode/tasks.json") || strings.HasSuffix(rel, "/.cursor/tasks.json")
+}
 
 func isPushScript(base string) bool {
 	for _, s := range pushScripts {
@@ -110,6 +113,8 @@ func Analyze(rel string, data []byte, sib Sibling) []Hit {
 	switch {
 	case isTasks(rel):
 		return tasks(data)
+	case isSettings(rel):
+		return settings(data)
 	case isPushScript(base):
 		if bytes.Contains(data, []byte(pushBody)) {
 			return []Hit{{1, Confirmed, "The attacker's script for pushing malware to GitHub", "", Delete}}
@@ -128,6 +133,11 @@ func Analyze(rel string, data []byte, sib Sibling) []Hit {
 	case codeExt[ext]:
 		if bytes.IndexByte(data[:min(len(data), 8000)], 0) >= 0 {
 			return nil // binary
+		}
+		if isHook(rel) {
+			if hits := hook(data); hits != nil {
+				return hits
+			}
 		}
 		return code(rel, data)
 	}
@@ -320,10 +330,8 @@ func tasks(data []byte) []Hit {
 	if m := folderOpen.FindStringIndex(s); m != nil {
 		line += strings.Count(s[:m[0]], "\n")
 	}
-	for _, h := range badHosts {
-		if strings.Contains(s, h) {
-			return []Hit{{line, Confirmed, "VS Code task that downloads PolinRider", snippet(h), Delete}}
-		}
+	if at := findHost(s); at >= 0 {
+		return []Hit{{line, Confirmed, "VS Code task that downloads PolinRider", snippet(lineText(s, at)), Delete}}
 	}
 	if !folderOpen.MatchString(s) {
 		return nil
